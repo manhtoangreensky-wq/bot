@@ -161331,6 +161331,11 @@ async def _google_translate_tts_fallback_bytes(text: str, language_code: str = "
     except Exception as exc:
         return "FAIL", b"", provider_error_summary(exc), 0
 
+REALTIME_DUB_PRIMARY_TIMEOUT_SECONDS = 3.8
+REALTIME_DUB_SECONDARY_TIMEOUT_SECONDS = 1.2
+REALTIME_DUB_GTTS_TIMEOUT_SECONDS = 3.5
+
+
 async def realtime_dub_tts_bytes(
     text: str,
     *,
@@ -161347,33 +161352,39 @@ async def realtime_dub_tts_bytes(
     lang_key = str(language_code or "vi").strip().lower().split("-")[0]
     boost_map = {"vi": "Vietnamese", "en": "English", "zh": "Chinese", "ja": "Japanese", "ko": "Korean"}
     boost = boost_map.get(lang_key, "auto")
-    speed_str = f"{max(0.5, min(2.0, float(speed or 1.0))):.2f}".rstrip("0").rstrip(".") or "1.0"
     is_custom_vault = bool(str(voice_vault_id or "").strip())
+    raw_speed = float(speed or 1.0)
+    # Standard live dubbing defaults to 1.2x pacing so synthesis finishes fast and stays synced with live video.
+    effective_speed = raw_speed if is_custom_vault else (1.2 if raw_speed <= 1.0 else raw_speed)
+    speed_str = f"{max(0.5, min(2.0, effective_speed)):.2f}".rstrip("0").rstrip(".") or "1.0"
     minimax_vid = str(voice_id or "").strip() if is_custom_vault else default_tts_voice_id(clean_gender)
     errors = []
 
     candidates = [
-        ("shopaikey_minimax", lambda: call_shopaikey_minimax_tts_bytes_with_speed(
+        ("shopaikey_minimax", None if is_custom_vault else REALTIME_DUB_PRIMARY_TIMEOUT_SECONDS, lambda: call_shopaikey_minimax_tts_bytes_with_speed(
             clean_text, voice_id=minimax_vid, voice_style=clean_gender, voice_speed=speed_str, tts_language_boost=boost,
         )),
-        ("key4u_minimax", lambda: call_key4u_minimax_tts_bytes_with_speed(
+        ("key4u_minimax", None if is_custom_vault else REALTIME_DUB_SECONDARY_TIMEOUT_SECONDS, lambda: call_key4u_minimax_tts_bytes_with_speed(
             clean_text, voice_id=minimax_vid, voice_style=clean_gender, voice_speed=speed_str,
             allow_admin=True, allow_confirmed_product=True, tts_language_boost=boost,
         )),
-        ("direct_minimax", lambda: call_direct_minimax_tts_bytes_with_speed(
+        ("direct_minimax", None if is_custom_vault else REALTIME_DUB_SECONDARY_TIMEOUT_SECONDS, lambda: call_direct_minimax_tts_bytes_with_speed(
             clean_text, voice_id=minimax_vid, voice_style=clean_gender, voice_speed=speed_str, tts_language_boost=boost,
         )),
     ]
     if not is_custom_vault:
-        candidates.append(("edge_tts", lambda: tts_edge_bytes(clean_text, voice_id=str(voice_id or "").strip())))
-        candidates.append(("gtts_fallback", lambda: _google_translate_tts_fallback_bytes(clean_text, language_code=lang_key)))
+        candidates.append(("edge_tts", REALTIME_DUB_SECONDARY_TIMEOUT_SECONDS, lambda: tts_edge_bytes(clean_text, voice_id=str(voice_id or "").strip())))
+        candidates.append(("gtts_fallback", REALTIME_DUB_GTTS_TIMEOUT_SECONDS, lambda: _google_translate_tts_fallback_bytes(clean_text, language_code=lang_key)))
 
-    for label, call_fn in candidates:
+    for label, timeout_s, call_fn in candidates:
         try:
-            st, audio_b, detail, http_st = await call_fn()
+            coro = call_fn()
+            st, audio_b, detail, http_st = await (asyncio.wait_for(coro, timeout=timeout_s) if timeout_s else coro)
             if st == "PASS" and audio_b:
                 return "PASS", audio_b, f"{label}:{detail}", int(http_st or 200)
             errors.append(f"{label}={st}:{str(detail or '')[:80]}")
+        except asyncio.TimeoutError:
+            errors.append(f"{label}=TIMEOUT:{timeout_s}s")
         except Exception as exc:
             errors.append(f"{label}=EXC:{str(exc)[:80]}")
     return "FAIL", b"", "; ".join(errors)[:300], 0
