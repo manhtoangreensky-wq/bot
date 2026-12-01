@@ -218,6 +218,7 @@ jobs:
       - name: Realtime Translate & Dub Acceptance Matrix
         run: |
           python tests/test_p0_realtime_translate_acceptance_matrix.py
+          python -m pytest -q tests/test_p0_realtime_stage_timing.py
 
       - name: Run Workflow Hygiene Unit Tests
         run: |
