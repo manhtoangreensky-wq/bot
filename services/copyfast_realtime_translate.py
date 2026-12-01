@@ -731,8 +731,10 @@ async def internal_process_realtime_chunk(
     )
 
     # 1. Canonical ASR
+    processing_started = time.perf_counter()
     asr_adapter = RealtimeASRAdapter()
     asr_res = await asr_adapter.transcribe(speech_seg, language=req.source_language)
+    asr_finished = time.perf_counter()
     source_text = asr_res.text if asr_res.ok else ""
 
     events: List[Dict[str, Any]] = [
@@ -748,9 +750,11 @@ async def internal_process_realtime_chunk(
     # 2. Canonical Translation
     mode_str = req.mode.upper() if req.mode else "LIVE_DUB_BILINGUAL"
     translated_text = ""
+    translation_finished = asr_finished
     if mode_str in ("CAPTION_TRANSLATE", "LIVE_DUB", "LIVE_DUB_BILINGUAL"):
         trans_adapter = RealtimeTranslationAdapter(target_language=req.target_language)
         trans_res = await trans_adapter.translate(source_text, target_language=req.target_language)
+        translation_finished = time.perf_counter()
         translated_text = trans_res.translated_text if trans_res.ok else source_text
         events.append({
             "type": "translation.final",
@@ -762,9 +766,11 @@ async def internal_process_realtime_chunk(
         })
 
     # 3. Canonical TTS
+    tts_finished = translation_finished
     if mode_str in ("LIVE_DUB", "LIVE_DUB_BILINGUAL"):
         tts_adapter = RealtimeTTSAdapter()
         tts_res = await tts_adapter.synthesize(translated_text, voice=resolved_voice)
+        tts_finished = time.perf_counter()
         tts_ev: Dict[str, Any] = {
             "type": "tts.audio",
             "segment_id": req.segment_id,
@@ -777,6 +783,15 @@ async def internal_process_realtime_chunk(
             tts_ev["error"] = str(tts_res.error)[:240]
         events.append(tts_ev)
 
+    logger.info(
+        "realtime_stage_timing mode=%s audio_ms=%d asr_ms=%.1f translation_ms=%.1f tts_ms=%.1f total_ms=%.1f",
+        mode_str if mode_str in RealtimeTranslateMode._value2member_map_ else "UNKNOWN",
+        max(0, req.end_ms - req.start_ms),
+        (asr_finished - processing_started) * 1000,
+        (translation_finished - asr_finished) * 1000,
+        (tts_finished - translation_finished) * 1000,
+        (tts_finished - processing_started) * 1000,
+    )
     return {
         "ok": True,
         "session_id": req.session_id,
