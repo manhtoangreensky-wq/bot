@@ -2,6 +2,13 @@
 
 Nguồn gốc duy nhất cho acceptance live. Sửa case tại file này trước khi tạo/sửa Issue.
 
+## SubDub realtime early events — 01/12/2026
+
+| ID | Bước kiểm thử | PASS bắt buộc / giới hạn |
+|---|---|---|
+| `RT-EARLY-01` | Offline: `python -m pytest -q tests/test_p0_realtime_early_events.py tests/test_p0_realtime_stage_timing.py`. | Chặn TTS nhưng nhận source/dịch; hủy ASGI dừng TTS; lỗi adapter không có completion; HMAC/actor/voice denial trước provider; JSON mặc định không đổi. Không gọi provider thật. |
+| `RT-EARLY-LIVE-01` | Chỉ sau Bot + Web đã tích hợp/deploy đúng SHA: mở NASA14793 đã duyệt, một phiên có giới hạn; ghi nguồn, captions, tiếng Việt nghe được, render/playback timestamps và Stop. | Chưa chạy. Không dùng unit tests/HTTP200 để đóng quality/latency/export/stability tại Web issue675. Không replay trả phí nếu chưa có authority. |
+
 ## Telegram small-flow route checks
 
 | ID | Mục đích | Flow khóa | PASS bắt buộc |

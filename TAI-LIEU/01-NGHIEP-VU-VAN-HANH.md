@@ -1,5 +1,17 @@
 # Nghiệp vụ vận hành Product Video
 
+## SubDub realtime — candidate early events, 01/12/2026
+
+- Runtime được xác minh gần nhất là Bot `d3f2e13`/Web `d1e8d017`; không coi
+  candidate mới là đã chạy. Chi tiết revision, test và các gate còn mở:
+  [báo cáo early events](../docs/reports/SUBDUB_REALTIME_EARLY_EVENTS_20261201.md).
+- API process-chunk mặc định vẫn trả JSON cũ. Candidate bổ sung tùy chọn
+  `stream_events=true` trong body đã ký HMAC để phát ASR/dịch trước khi chờ TTS.
+  Web hiện chưa dùng tùy chọn; cần bước tích hợp riêng trước test live.
+- Đây là sửa đường vận chuyển realtime, không đổi provider/giọng/giá/ví hoặc
+  batch Auto2/Multi/Smart. Chưa giải quyết sai nghĩa, chưa xác minh nghe tiếng Việt
+  và chưa đạt nghiệm thu LIVE-A/B/C/D.
+
 ## Snapshot bổ trợ Telegram UI — 11/10/2026
 
 GitHub main và VPS bot hiện cùng `5c38bd31…`; bot/web/nginx active/running,
