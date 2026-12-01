@@ -1,5 +1,17 @@
 # Product Video: chức năng gốc và hiện tại
 
+## SubDub realtime — đối chiếu transport, 01/12/2026
+
+| Contract trước candidate | Candidate opt-in | Phân loại |
+|---|---|---|
+| Process-chunk chờ ASR → dịch → TTS rồi trả JSON events | JSON mặc định giữ nguyên; chỉ body đã ký với `stream_events=true` nhận NDJSON sự kiện sớm và marker kết thúc | Chưa triển khai; không được gọi là đã hết trễ |
+| Provider lỗi có thể để sự kiện rỗng trong JSON legacy | Streaming không phát marker thành công nếu adapter trả thất bại; lỗi không lộ upstream detail | Tách tương thích; không sửa auth hoặc pricing |
+| Phụ đề/dịch tồn tại là đủ chứng minh live | Kế hoạch gốc yêu cầu tiếng Việt nghe được, chất lượng, latency, controls, export và stability | Yêu cầu gốc vẫn giữ, chưa nghiệm thu |
+
+Nguồn đối chiếu và lệnh đo trong
+[báo cáo early events](../docs/reports/SUBDUB_REALTIME_EARLY_EVENTS_20261201.md);
+không thay tài liệu lịch sử thành lời khẳng định production.
+
 ## Đối chiếu UI bổ trợ — 11/10/2026
 
 Các lỗi Back bỏ qua menu cha, mất origin Catalog/Tài khoản và kiểm tra ID

@@ -219,6 +219,7 @@ jobs:
         run: |
           python tests/test_p0_realtime_translate_acceptance_matrix.py
           python -m pytest -q tests/test_p0_realtime_stage_timing.py
+          python -m pytest -q tests/test_p0_realtime_early_events.py
 
       - name: Run Workflow Hygiene Unit Tests
         run: |

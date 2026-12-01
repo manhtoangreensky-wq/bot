@@ -624,6 +624,7 @@ class ProcessChunkRequest(BaseModel):
     mode: str = Field(default="LIVE_DUB_BILINGUAL", description="Mode: CAPTION_ONLY, CAPTION_TRANSLATE, LIVE_DUB, LIVE_DUB_BILINGUAL")
     voice_profile_id: Optional[str] = Field(default=None, description="Optional Voice Vault profile ID")
     gender_preference: Optional[str] = Field(default="male", description="Preferred gender fallback")
+    stream_events: bool = Field(default=False, description="Opt-in signed NDJSON early events")
 
 
 @internal_router.post("/process-chunk")
@@ -663,6 +664,8 @@ async def internal_process_realtime_chunk(
             "voice_profile_id": req.voice_profile_id,
             "gender_preference": req.gender_preference,
         }
+        if req.stream_events:
+            payload_dict["stream_events"] = True
         raw_body = json.dumps(payload_dict, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
 
     req_headers = getattr(request, "headers", {})
@@ -694,6 +697,8 @@ async def internal_process_realtime_chunk(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="ACTOR_BODY_HEADER_MISMATCH",
         )
+    if req.stream_events and req.mode.upper() not in RealtimeTranslateMode._value2member_map_:
+        raise HTTPException(status_code=400, detail="INVALID_REALTIME_MODE")
 
     # Decode PCM
     pcm_bytes = b""
@@ -730,22 +735,61 @@ async def internal_process_realtime_chunk(
         is_silence=False,
     )
 
+    events = _process_realtime_chunk_events(req, speech_seg, resolved_voice)
+    if req.stream_events:
+        from starlette.responses import StreamingResponse
+
+        async def stream():
+            try:
+                async for event in events:
+                    yield json.dumps(event, ensure_ascii=False) + "\n"
+                yield json.dumps({
+                    "type": "chunk.complete", "ok": True,
+                    "session_id": req.session_id, "sequence": req.sequence,
+                    "segment_id": req.segment_id,
+                }) + "\n"
+            except Exception:
+                # No exception/provider details and no success marker after partial output.
+                yield json.dumps({
+                    "type": "chunk.error", "ok": False,
+                    "error_code": "REALTIME_PROCESSING_FAILED",
+                    "segment_id": req.segment_id, "sequence": req.sequence,
+                }) + "\n"
+            finally:
+                await events.aclose()
+
+        return StreamingResponse(
+            stream(), media_type="application/x-ndjson",
+            headers={"Cache-Control": "no-store", "X-Accel-Buffering": "no"},
+        )
+
+    return {
+        "ok": True,
+        "session_id": req.session_id,
+        "sequence": req.sequence,
+        "segment_id": req.segment_id,
+        "events": [event async for event in events],
+    }
+
+
+async def _process_realtime_chunk_events(req, speech_seg, resolved_voice):
+    """Same canonical execution for legacy JSON and opt-in incremental transport."""
     # 1. Canonical ASR
     processing_started = time.perf_counter()
     asr_adapter = RealtimeASRAdapter()
     asr_res = await asr_adapter.transcribe(speech_seg, language=req.source_language)
     asr_finished = time.perf_counter()
+    if req.stream_events and not asr_res.ok:
+        raise RuntimeError("REALTIME_ASR_FAILED")
     source_text = asr_res.text if asr_res.ok else ""
 
-    events: List[Dict[str, Any]] = [
-        {
-            "type": "stt.final",
-            "segment_id": req.segment_id,
-            "sequence": req.sequence,
-            "source_text": source_text,
-            "language": asr_res.language,
-        }
-    ]
+    yield {
+        "type": "stt.final",
+        "segment_id": req.segment_id,
+        "sequence": req.sequence,
+        "source_text": source_text,
+        "language": asr_res.language,
+    }
 
     # 2. Canonical Translation
     mode_str = req.mode.upper() if req.mode else "LIVE_DUB_BILINGUAL"
@@ -755,15 +799,19 @@ async def internal_process_realtime_chunk(
         trans_adapter = RealtimeTranslationAdapter(target_language=req.target_language)
         trans_res = await trans_adapter.translate(source_text, target_language=req.target_language)
         translation_finished = time.perf_counter()
+        if req.stream_events and (
+            not trans_res.ok or (source_text.strip() and not trans_res.translated_text.strip())
+        ):
+            raise RuntimeError("REALTIME_TRANSLATION_FAILED")
         translated_text = trans_res.translated_text if trans_res.ok else source_text
-        events.append({
+        yield {
             "type": "translation.final",
             "segment_id": req.segment_id,
             "sequence": req.sequence,
             "source_text": source_text,
             "translated_text": translated_text,
             "target_language": req.target_language,
-        })
+        }
 
     # 3. Canonical TTS
     tts_finished = translation_finished
@@ -771,6 +819,10 @@ async def internal_process_realtime_chunk(
         tts_adapter = RealtimeTTSAdapter()
         tts_res = await tts_adapter.synthesize(translated_text, voice=resolved_voice)
         tts_finished = time.perf_counter()
+        if req.stream_events and (
+            not tts_res.ok or (translated_text.strip() and not tts_res.audio_base64)
+        ):
+            raise RuntimeError("REALTIME_TTS_FAILED")
         tts_ev: Dict[str, Any] = {
             "type": "tts.audio",
             "segment_id": req.segment_id,
@@ -781,7 +833,7 @@ async def internal_process_realtime_chunk(
         }
         if not tts_res.ok and tts_res.error:
             tts_ev["error"] = str(tts_res.error)[:240]
-        events.append(tts_ev)
+        yield tts_ev
 
     logger.info(
         "realtime_stage_timing mode=%s audio_ms=%d asr_ms=%.1f translation_ms=%.1f tts_ms=%.1f total_ms=%.1f",
@@ -792,13 +844,6 @@ async def internal_process_realtime_chunk(
         (tts_finished - translation_finished) * 1000,
         (tts_finished - processing_started) * 1000,
     )
-    return {
-        "ok": True,
-        "session_id": req.session_id,
-        "sequence": req.sequence,
-        "segment_id": req.segment_id,
-        "events": events,
-    }
 
 
 class RealtimeSettleRequest(BaseModel):
