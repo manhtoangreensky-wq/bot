@@ -127,7 +127,14 @@ class RealtimeASRAdapter:
                     pass
                 res = await asr_func(wav_bytes, **call_kwargs)
                 text = str(res.get("text") or "").strip()
-                ok_flag = bool(text) and bool(res.get("ok", True))
+                is_deepgram_no_speech = (
+                    not text
+                    and res.get("ok") is False
+                    and res.get("provider") == "deepgram"
+                    and res.get("status") == "deepgram_empty_transcript"
+                    and res.get("detail") == "empty transcript"
+                )
+                ok_flag = is_deepgram_no_speech or (bool(text) and bool(res.get("ok", True)))
                 err_msg = None if ok_flag else (str(res.get("detail") or res.get("status") or "").strip() or None)
                 return RealtimeASRResult(
                     ok=ok_flag,
