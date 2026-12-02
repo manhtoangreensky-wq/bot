@@ -1,5 +1,17 @@
 # Product Video: chức năng gốc và hiện tại
 
+## SubDub realtime — đối chiếu không có lời nói, 02/12/2026
+
+| Yêu cầu/hành vi trước candidate | Bằng chứng hiện tại | Candidate và phần còn mở |
+|---|---|---|
+| Phiên tiếp tục qua khoảng không có lời nói rồi nhận lời tiếp theo | Một phiên NASA dừng ở 27,2 giây; canonical ASR ghi `deepgram_empty_transcript`, adapter giữ thất bại | Chỉ kết quả Deepgram có trạng thái/provider/chi tiết lành tính đúng hợp đồng trở thành đoạn rỗng hợp lệ; 17 ca offline đạt, còn chờ deploy/live |
+| Lỗi ASR thật không được giả thành thành công | Test rỗng không rõ nguyên nhân, lỗi quyền/quota/mạng/provider và kết quả mâu thuẫn được giữ | Không bỏ lỗi, không retry trả phí, không tạo transcript/audio giả |
+| Phụ đề, tiếng Việt, chất lượng, latency, controls/export và ổn định phải đạt trên nguồn thật | Lượt thật có 5 transcript, 5 bản dịch, 4 MP3 hợp lệ nhưng nguồn chưa chạy hết | Yêu cầu gốc tại Web Issue675 giữ nguyên; không đóng goal bằng bản sửa no-speech |
+
+Tài liệu 01/12 bên dưới là mốc lịch sử. Web đã tích hợp early events;
+Bot hiện vẫn có lỗi no-speech được đo ở bản `6ee5eda3`. Chi tiết tại
+[báo cáo no-speech](../docs/reports/SUBDUB_REALTIME_NO_SPEECH_20261202.md).
+
 ## SubDub realtime — đối chiếu transport, 01/12/2026
 
 | Contract trước candidate | Candidate opt-in | Phân loại |

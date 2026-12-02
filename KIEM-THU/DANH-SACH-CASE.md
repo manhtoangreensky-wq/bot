@@ -2,6 +2,16 @@
 
 Nguồn gốc duy nhất cho acceptance live. Sửa case tại file này trước khi tạo/sửa Issue.
 
+## SubDub realtime no-speech — 02/12/2026
+
+| ID | Bước kiểm thử | PASS bắt buộc / giới hạn |
+|---|---|---|
+| `RT-NOSPEECH-01` | Chạy hai file `test_p0_realtime_asr_no_speech.py` và `test_p0_realtime_no_speech_stream.py`, dùng adapter thật và chỉ thay primitive ngoài. | Đúng kết quả canonical Deepgram không có lời nói kết thúc đoạn rỗng; lời tiếp theo vẫn nhận được; lỗi thật/rỗng không rõ nguyên nhân vẫn là lỗi. Không gọi provider dịch/TTS khi rỗng. Đã đo RED4/13 rồi GREEN17/0. |
+| `RT-NOSPEECH-LIVE-01` | Sau đúng CI/merge/Bot-only deploy/runtime: một lượt NASA14793 có marker mới, EN→VI, không lặp nguồn; dừng ở lỗi đầu tiên hoặc nguồn hết cộng tối đa 15 giây. | Nguồn đi qua khoảng không có lời nói, sau đó nhận lời thật tiếp theo; lưu output/Stop/export và giới hạn. Chưa chạy; không dùng test offline để đóng goal chất lượng/latency/LIVE-A/B/C/D. |
+
+Phiên kiểm riêng:
+[TESTER-RT-STOP-NOSPEECH-20261202](PHIEN-RT-STOP-NOSPEECH-20261202.md).
+
 ## SubDub realtime early events — 01/12/2026
 
 | ID | Bước kiểm thử | PASS bắt buộc / giới hạn |

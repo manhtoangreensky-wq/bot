@@ -1,5 +1,22 @@
 # Nghiệp vụ vận hành Product Video
 
+## SubDub realtime — kết quả không có lời nói, 02/12/2026
+
+- Runtime đã đo: Bot `6ee5eda3`, Web `80d18067`; PR851 đã sửa đường
+  đọc ví và kiểm thành công trên Chrome thường. Một phiên NASA thật dừng
+  sau 27,2 giây ở đoạn không có lời nói; realtime chưa đạt nghiệm thu.
+- Canonical ASR ghi `deepgram_empty_transcript` với chi tiết lành tính
+  `empty transcript` đúng giây lỗi. Adapter realtime đang giữ kết quả này
+  là thất bại, khiến stream dừng trước transcript của đoạn đó.
+- Candidate chỉ nhận đúng kết quả Deepgram đã phân loại không có lời nói
+  làm đoạn rỗng hợp lệ. Không tạo câu/âm thanh giả; dịch/TTS rỗng dùng
+  nhánh không gọi provider đã có. Kết quả rỗng không rõ nguyên nhân và
+  lỗi quyền/quota/mạng/provider tiếp tục thất bại.
+- Candidate đã qua 17 ca mục tiêu, chưa triển khai tại mốc tài liệu này.
+  Giá/ví/provider/batch Multi/Smart Multi giữ nguyên. Xem
+  [bằng chứng và giới hạn](../docs/reports/SUBDUB_REALTIME_NO_SPEECH_20261202.md)
+  và [phiên Tester](../KIEM-THU/PHIEN-RT-STOP-NOSPEECH-20261202.md).
+
 ## SubDub realtime — candidate early events, 01/12/2026
 
 - Runtime được xác minh gần nhất là Bot `d3f2e13`/Web `d1e8d017`; không coi
