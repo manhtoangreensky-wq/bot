@@ -161377,16 +161377,40 @@ async def realtime_dub_tts_bytes(
         candidates.append(("gtts_fallback", REALTIME_DUB_GTTS_TIMEOUT_SECONDS, lambda: _google_translate_tts_fallback_bytes(clean_text, language_code=lang_key)))
 
     for label, timeout_s, call_fn in candidates:
+        _rt_attempt_started = None
+        _rt_attempt_outcome = "error"
+        try:
+            _rt_attempt_started = time.perf_counter()
+        except Exception:
+            pass
         try:
             coro = call_fn()
             st, audio_b, detail, http_st = await (asyncio.wait_for(coro, timeout=timeout_s) if timeout_s else coro)
             if st == "PASS" and audio_b:
+                _rt_attempt_outcome = "pass"
                 return "PASS", audio_b, f"{label}:{detail}", int(http_st or 200)
+            _rt_attempt_outcome = "missing" if st == "MISSING" else "failed"
             errors.append(f"{label}={st}:{str(detail or '')[:80]}")
+        except asyncio.CancelledError:
+            _rt_attempt_outcome = "cancelled"
+            raise
         except asyncio.TimeoutError:
+            _rt_attempt_outcome = "timeout"
             errors.append(f"{label}=TIMEOUT:{timeout_s}s")
         except Exception as exc:
+            _rt_attempt_outcome = "error"
             errors.append(f"{label}=EXC:{str(exc)[:80]}")
+        finally:
+            try:
+                if _rt_attempt_started is not None:
+                    _rt_elapsed_ms = (time.perf_counter() - _rt_attempt_started) * 1000.0
+                    if 0.0 <= _rt_elapsed_ms < float("inf"):
+                        logger.info(
+                            "realtime_tts_attempt backend=%s outcome=%s elapsed_ms=%.1f",
+                            label, _rt_attempt_outcome, _rt_elapsed_ms,
+                        )
+            except Exception:
+                pass  # Diagnostics must not change synthesis or cancellation.
     return "FAIL", b"", "; ".join(errors)[:300], 0
 
 async def cmd_tool_test_tts(update: Update, context: ContextTypes.DEFAULT_TYPE):

@@ -1,5 +1,16 @@
 # Danh sách case Product Video và Public Landing
 
+## RT-TTS-ATTEMPT-20261203 — cùng SPEC RT-AUDIO-CLARITY
+
+Phiên `PHIEN-RT-TTS-ATTEMPT-20261203.md`, Bot #1479/Web #675.
+
+| Case | Mức | Điều kiện đạt | Bằng chứng |
+| --- | --- | --- | --- |
+| RT-TTS-ATTEMPT-01 | Vừa | Một event cho mỗi attempt thực; outcome hữu hạn, thời gian hợp lệ; không log nhánh chưa chạy | Focused tests 01–03 |
+| RT-TTS-ATTEMPT-02 | Nặng | Cancel vẫn propagate, không fallback tiếp; logger lỗi không đổi kết quả; không lộ synthetic sensitive markers | Tests 04–06 |
+| RT-TTS-ATTEMPT-03 | Nặng | Custom Vault chỉ ba candidate, kwargs giữ nguyên; noop không gọi; clock lỗi không giả elapsed 0 | Tests 07–09 |
+| RT-TTS-ATTEMPT-04 | Nặng | Bỏ riêng instrumentation khôi phục AST và toàn bộ text ngoài hàm; CI/runtime/live phải xác minh riêng | Scope comparator + release evidence, chưa LIVE PASS |
+
 ## RT-TTS-BACKEND-20261203 — cùng SPEC RT-AUDIO-CLARITY
 
 Phiên: `PHIEN-RT-TTS-BACKEND-20261203.md`; Bot#1479, master Web#675.

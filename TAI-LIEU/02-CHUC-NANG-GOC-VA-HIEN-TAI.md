@@ -1,5 +1,21 @@
 # Product Video: chức năng gốc và hiện tại
 
+## Realtime: phân biệt backend cuối và nguyên nhân fallback — 03/12/2026
+
+Contract gốc không đổi: “Provider choices, voice arguments, pricing/settlement
+and batch engines unchanged.” PR #1481 đã deploy, nhưng event backend cuối
+không cho biết candidate trước bị timeout, thiếu cấu hình hay trả lỗi.
+
+| Giả định cần đối chiếu | Bằng chứng hiện tại | Candidate này |
+| --- | --- | --- |
+| TTS khoảng 6 giây chắc là MiniMax | Ba nhãn canonical thực là gTTS; chưa có trace từng attempt | Chỉ đo outcome/thời gian của vòng lặp hiện hữu |
+| Chọn giọng nam/nữ luôn tới fallback cuối | Hàm nguồn gọi gTTS chỉ với ngôn ngữ; giới tính giọng thật chưa đo | Ghi rõ thiếu hụt; không đổi provider/voice policy trong bản đo |
+| Thêm log đã sửa latency hoặc giọng | Chín test chỉ kiểm quan sát và bất biến hành vi | Giữ các gate LIVE/quality/latency/voice chưa đạt |
+
+Test trích đúng một hàm source và ba constants, không import toàn bộ Bot;
+chỉ thay external primitives bằng fake. Tài liệu gốc và dòng sản phẩm khóa
+không bị viết lại. Baseline RED7/2 pass; candidate9 pass; rollout vẫn riêng.
+
 ## Realtime TTS: đối chiếu khả năng quan sát backend — 03/12/2026
 
 Nguồn gốc giữ nguyên: report realtime early-events01/12 và plan30/11 tại

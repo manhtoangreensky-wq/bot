@@ -1,5 +1,14 @@
 # Hướng dẫn tester Product Video
 
+## Phiên realtime attempt trace — 03/12/2026
+
+Đọc `PHIEN-RT-TTS-ATTEMPT-20261203.md`, case ATTEMPT-01..04. Chỉ test
+cô lập; không import toàn Bot hoặc gọi provider/DB thật. Không chạy các
+lane Multi/Smart khóa. Không suy từng HTTP request, giá hoặc nguyên nhân
+fallback từ riêng nhãn backend cuối. Log mới không chứa text/voice/ID.
+Không mở thêm live Start trong bước test offline; không đổi timeout,
+provider, engine, ENV hay ví để làm test xanh.
+
 ## Phiên realtime TTS backend — 03/12/2026
 
 Đọc `PHIEN-RT-TTS-BACKEND-20261203.md`, case RT-TTS-BACKEND-01..04.
