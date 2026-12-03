@@ -150,6 +150,16 @@ class RealtimeTTSAdapter:
                     detail_msg = "invalid_tts_response"
 
                 b64_str = base64.b64encode(audio_bytes).decode("ascii") if audio_bytes else None
+                backend = "unknown"
+                if isinstance(res, tuple) and status == "PASS" and type(detail) is str:
+                    candidate = detail[:64].partition(":")[0]
+                    if candidate in ("shopaikey_minimax", "key4u_minimax", "direct_minimax",
+                                     "edge_tts", "gtts_fallback"):
+                        backend = candidate
+                try:
+                    logger.info("realtime_tts_backend backend=%s audio=%d", backend, int(bool(b64_str)))
+                except Exception:
+                    pass  # Observability must not change the canonical synthesis result.
                 return RealtimeTTSResult(
                     ok=bool(b64_str),
                     audio_base64=b64_str,

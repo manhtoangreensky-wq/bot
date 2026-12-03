@@ -1,5 +1,21 @@
 # Product Video: chức năng gốc và hiện tại
 
+## Realtime TTS: đối chiếu khả năng quan sát backend — 03/12/2026
+
+Nguồn gốc giữ nguyên: report realtime early-events01/12 và plan30/11 tại
+Web#675; contract “Provider choices, voice arguments, pricing/settlement and
+batch engines unchanged.” Không có yêu cầu thay provider trong batch này.
+
+| Trước thay đổi / kỳ vọng | Bằng chứng hiện tại | Xử lý trong candidate |
+| --- | --- | --- |
+| Tổng `tts_ms` cho biết provider đã chạy | Timing chỉ cho tổng stage; canonical success tuple có prefix backend nhưng adapter bỏ qua detail | Thêm một INFO log hữu hạn, không đổi return value hoặc lựa chọn provider |
+| Voice catalog provider là backend HTTP đã trả audio | `result.provider` vẫn là provider của resolved voice, không phải bằng chứng từng candidate trong cascade | Giữ result.provider nguyên trạng; nhãn canonical báo lại được ghi riêng |
+| Thêm log sẽ sửa backpressure/latency | Holdout đã dừng pending4; unit log không tăng throughput hoặc chứng minh streaming | Giữ goal chưa đạt; logger chỉ mở phép đo, không nhận đã sửa lỗi |
+
+12 case mới kiểm log/ẩn nhạy cảm và bất biến kết quả; tổng regression đo được
+74 test+38 subtest. Không thay nguyên lý provider/engine đã khóa, không tạo job,
+gọi provider hay mutate ví trong fixture. CI, runtime và kết quả live còn riêng.
+
 ## SubDub realtime context — đối chiếu03/12/2026
 
 Nguồn gốc: `docs/reports/SUBDUB_REALTIME_EARLY_EVENTS_20261201.md`

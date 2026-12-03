@@ -220,6 +220,7 @@ jobs:
           python -m pytest -q tests/test_p0_realtime_context_translation.py tests/test_realtime_interpreter_context.py tests/test_realtime_interpreter_deepl.py
           python tests/test_p0_realtime_translate_acceptance_matrix.py
           python -m pytest -q tests/test_p0_realtime_stage_timing.py
+          python -m pytest -q tests/test_p0_realtime_tts_backend_observability.py
           python -m pytest -q tests/test_p0_realtime_early_events.py
           python -m pytest -q tests/test_p0_realtime_asr_no_speech.py
           python -m pytest -q tests/test_p0_realtime_no_speech_stream.py
