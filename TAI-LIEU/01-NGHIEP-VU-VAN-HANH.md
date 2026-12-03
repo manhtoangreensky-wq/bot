@@ -1,5 +1,34 @@
 # Nghiệp vụ vận hành Product Video
 
+## SubDub realtime: đo từng attempt trong cascade — 03/12/2026
+
+Runtime đã xác minh: Bot `5821ae1` (PR #1481), Web `ce877279`, worker
+`917155b1`, dịch vụ active/running và health đạt. Trong cửa sổ 09:41–09:46 UTC,
+ba event canonical trả audio bằng `gtts_fallback`; thời gian TTS tương ứng
+6067.4, 6219.7, 6251.6 ms. Đây là thời gian phía server, không phải độ trễ
+nghe được hoặc bằng chứng về các HTTP attempt trước đó.
+
+Source và test cô lập cho thấy fallback gTTS chỉ nhận `language_code`, không
+nhận lựa chọn `voice_id`/`gender`; chưa chứng minh giới tính giọng thật.
+Custom Vault vẫn chỉ đi qua ba candidate MiniMax, không rơi xuống Edge/gTTS.
+Chưa đổi chính sách này vì route, engine và provider đang được bảo vệ.
+
+Candidate mới chỉ thêm event `realtime_tts_attempt` trong đúng hàm
+`realtime_dub_tts_bytes`: backend thuộc năm nhãn hiện hữu; outcome hữu hạn
+`pass/missing/failed/timeout/error/cancelled`; `elapsed_ms` chỉ ghi khi clock
+đo được số hữu hạn không âm. Không ghi text, voice, ID, detail, URL hoặc key.
+Logger/clock hỏng không được đổi kết quả; clock không đo được thì bỏ event,
+không giả thời gian 0. Candidate chưa deploy tại thời điểm soạn.
+
+Giữ nguyên thứ tự, số lần gọi, kwargs, timeout, tốc độ, giọng, kết quả,
+fallback, route, ví, ENV và các engine khóa. RED 7 assertion thiếu log /
+2 preservation pass; GREEN 9/9, 4.071 giây. Regression/CI/deploy/live là
+cổng riêng. Phiên tester: `KIEM-THU/PHIEN-RT-TTS-ATTEMPT-20261203.md`;
+contract Bot #1479 comment 7374671356, master Web #675.
+Regression 74 pass + 38 subtest, 11.92 giây; review độc lập 9 pass / 4.436 giây,
+0 must-fix; compile và diff exit 0. Comparator khôi phục AST cũ và text ngoài
+hàm nguyên vẹn. Đây không phải xác nhận latency/voice đã được sửa.
+
 ## SubDub realtime: xác định backend trả audio — 03/12/2026
 
 Phạm vi này chỉ thêm log, chưa triển khai tại thời điểm soạn. Mốc runtime đã
