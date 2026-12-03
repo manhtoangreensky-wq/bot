@@ -611,6 +611,11 @@ def verify_internal_realtime_bridge_auth(
     return True, "OK", 200
 
 
+class ContextTurn(BaseModel):
+    source_text: str = Field(min_length=1, max_length=4000, strict=True)
+    translated_text: str = Field(min_length=1, max_length=4000, strict=True)
+
+
 class ProcessChunkRequest(BaseModel):
     session_id: str = Field(description="Realtime session ID")
     actor_id: str = Field(description="Authenticated owner/actor ID")
@@ -625,6 +630,8 @@ class ProcessChunkRequest(BaseModel):
     voice_profile_id: Optional[str] = Field(default=None, description="Optional Voice Vault profile ID")
     gender_preference: Optional[str] = Field(default="male", description="Preferred gender fallback")
     stream_events: bool = Field(default=False, description="Opt-in signed NDJSON early events")
+    translation_context: Optional[List[ContextTurn]] = Field(
+        default=None, max_length=3, description="Bounded prior source/translation turns")
 
 
 @internal_router.post("/process-chunk")
@@ -666,6 +673,10 @@ async def internal_process_realtime_chunk(
         }
         if req.stream_events:
             payload_dict["stream_events"] = True
+        if req.translation_context is not None:
+            payload_dict["translation_context"] = [
+                {"source_text": turn.source_text, "translated_text": turn.translated_text}
+                for turn in req.translation_context]
         raw_body = json.dumps(payload_dict, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
 
     req_headers = getattr(request, "headers", {})
@@ -699,6 +710,13 @@ async def internal_process_realtime_chunk(
         )
     if req.stream_events and req.mode.upper() not in RealtimeTranslateMode._value2member_map_:
         raise HTTPException(status_code=400, detail="INVALID_REALTIME_MODE")
+    if req.translation_context is not None:
+        if not req.stream_events or (req.mode or "").upper() not in (
+                "CAPTION_TRANSLATE", "LIVE_DUB", "LIVE_DUB_BILINGUAL"):
+            raise HTTPException(status_code=400, detail="UNSUPPORTED_TRANSLATION_CONTEXT")
+        if any(not turn.source_text.strip() or not turn.translated_text.strip()
+               for turn in req.translation_context):
+            raise HTTPException(status_code=422, detail="INVALID_TRANSLATION_CONTEXT")
 
     # Decode PCM
     pcm_bytes = b""
@@ -796,7 +814,16 @@ async def _process_realtime_chunk_events(req, speech_seg, resolved_voice):
     translated_text = ""
     translation_finished = asr_finished
     if mode_str in ("CAPTION_TRANSLATE", "LIVE_DUB", "LIVE_DUB_BILINGUAL"):
-        trans_adapter = RealtimeTranslationAdapter(target_language=req.target_language)
+        if req.translation_context is None:
+            trans_adapter = RealtimeTranslationAdapter(target_language=req.target_language)
+        else:
+            from services.realtime_context_translation import make_realtime_context_primitive
+            primitive = make_realtime_context_primitive(
+                tuple((turn.source_text, turn.translated_text) for turn in req.translation_context),
+                source_language=req.source_language, target_language=req.target_language,
+                actor_id=req.actor_id)
+            trans_adapter = RealtimeTranslationAdapter(
+                target_language=req.target_language, translation_primitive=primitive)
         trans_res = await trans_adapter.translate(source_text, target_language=req.target_language)
         translation_finished = time.perf_counter()
         if req.stream_events and (
@@ -804,7 +831,7 @@ async def _process_realtime_chunk_events(req, speech_seg, resolved_voice):
         ):
             raise RuntimeError("REALTIME_TRANSLATION_FAILED")
         translated_text = trans_res.translated_text if trans_res.ok else source_text
-        yield {
+        translation_event = {
             "type": "translation.final",
             "segment_id": req.segment_id,
             "sequence": req.sequence,
@@ -812,6 +839,9 @@ async def _process_realtime_chunk_events(req, speech_seg, resolved_voice):
             "translated_text": translated_text,
             "target_language": req.target_language,
         }
+        if req.translation_context is not None:
+            translation_event["translation_context_version"] = 1
+        yield translation_event
 
     # 3. Canonical TTS
     tts_finished = translation_finished
