@@ -1,5 +1,16 @@
 # Danh sách case Product Video và Public Landing
 
+## RT-TTS-BACKEND-20261203 — cùng SPEC RT-AUDIO-CLARITY
+
+Phiên: `PHIEN-RT-TTS-BACKEND-20261203.md`; Bot#1479, master Web#675.
+
+| Case | Mức | Điều kiện đạt | Bằng chứng |
+| --- | --- | --- | --- |
+| RT-TTS-BACKEND-01 | Vừa | 5 nhãn canonical hợp lệ được log đúng một lần; raw detail/text/voice/ID không xuất hiện; kwargs/audio/provider/duration không đổi | 5 parameter cases trong focused suite |
+| RT-TTS-BACKEND-02 | Vừa | Nhãn lạ/adversarial, dict, failed tuple dùng unknown; giữ lỗi/kết quả cũ | 5 parameter/shape cases |
+| RT-TTS-BACKEND-03 | Nặng | Logger lỗi không làm TTS thành công bị fail; noop/voice invalid không gọi primitive | 2 preservation cases |
+| RT-TTS-BACKEND-04 | Nặng | CI exact-head và runtime đúng revision trước khi xem aggregate live; không suy nhãn từ codec hoặc tổng thời gian | Chưa chạy live; chỉ đọc finite label/count sau release, không log thô |
+
 ## RT-CONTEXT-BOT-20261203 — Issue1479, cùng RT-AUDIO-CLARITY
 
 Phiên READY: `PHIEN-RT-CONTEXT-20261203.md`; chỉ realtime consumer,

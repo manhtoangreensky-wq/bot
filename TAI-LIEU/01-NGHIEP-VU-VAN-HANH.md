@@ -1,5 +1,27 @@
 # Nghiệp vụ vận hành Product Video
 
+## SubDub realtime: xác định backend trả audio — 03/12/2026
+
+Phạm vi này chỉ thêm log, chưa triển khai tại thời điểm soạn. Mốc runtime đã
+kiểm chứng: Bot`c444efa`, Web`ce877279`, worker`917155b1`; context đã giao
+qua Bot#1480/Web#854, client Stop qua Web#855. Các đoạn ghi “chưa triển khai
+context” bên dưới là checkpoint lịch sử, không phải trạng thái hiện tại.
+
+Lượt holdout mới bị `REALTIME_BACKPRESSURE`, pending4. Thời gian TTS đo được
+5846–6143.9ms không xác định provider; sample MP3/24kHz cũng không đủ để suy ra.
+Adapter hiện bỏ detail của primitive khi thành công. Candidate thêm đúng một
+event `realtime_tts_backend backend=<nhãn hữu hạn> audio=<0|1>`, lấy nhãn từ
+prefix canonical thành công: shopaikey_minimax/key4u_minimax/direct_minimax/
+edge_tts/gtts_fallback; còn lại unknown. Không ghi raw detail, chữ dịch, ID,
+voice, audio, URL hoặc key. Đây là nhãn canonical báo lại, không phải độc lập
+kiểm chứng từng HTTP attempt hoặc giải thích timeout trước đó.
+
+Giữ nguyên kwargs, số lần gọi, kết quả, provider/fallback, model, giọng, timeout,
+route, ví và ENV; logger lỗi không được làm đổi kết quả TTS. Không sửa batch
+Multi/Smart hoặc engine sản phẩm khác. RED10/2 rồi GREEN74 test+38 subtest,
+compile/diff đạt; CI/deploy/live là cổng riêng, chưa dùng kết quả này đóng goal.
+Tester: `KIEM-THU/PHIEN-RT-TTS-BACKEND-20261203.md`; tracker Bot#1479/Web#675.
+
 ## SubDub realtime context consumer — 03/12/2026
 
 Phần bổ sung này chỉ nói realtime; Product Video và batch Multi/Smart

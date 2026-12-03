@@ -1,5 +1,14 @@
 # Hướng dẫn tester Product Video
 
+## Phiên realtime TTS backend — 03/12/2026
+
+Đọc `PHIEN-RT-TTS-BACKEND-20261203.md`, case RT-TTS-BACKEND-01..04.
+Chỉ chạy focused fixtures và regression được liệt kê; không chạy job/paid
+provider hoặc các lane Multi/Smart khóa ở hướng dẫn lịch sử. Dùng tracker
+Bot#1479, master Web#675; không mở thêm checklist hay đăng nhập GitHub lại.
+Log mới chỉ có nhãn hữu hạn/audio0|1, không gửi raw log, ID, text hay key.
+Unit xanh không phải backpressure đã sửa hoặc LIVE PASS.
+
 ## Phiên realtime context — 03/12/2026
 
 Đọc `PHIEN-RT-CONTEXT-20261203.md`, caseCTX-B1..B5 và Issue1479.
