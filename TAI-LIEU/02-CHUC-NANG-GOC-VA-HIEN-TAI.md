@@ -1,5 +1,26 @@
 # Product Video: chức năng gốc và hiện tại
 
+## SubDub realtime context — đối chiếu03/12/2026
+
+Nguồn gốc: `docs/reports/SUBDUB_REALTIME_EARLY_EVENTS_20261201.md`
+và plan30/11 tại Web Issue675. Trích contract gốc: “Same authenticated
+internal process-chunk route”; “Provider choices, voice arguments,
+pricing/settlement and batch engines unchanged.”
+
+| Contract gốc | Candidate context | Bằng chứng / giới hạn |
+|---|---|---|
+| JSON legacy và opt-in NDJSON đã ký | LegacyNone giữ eventshape; explicit context chỉ streaming translated modes | 29legacy+12new+17migrated=58test,38subtest |
+| Cùng auth/actor/voice authority | Typed bounded context trong raw-body HMAC; guard trước ASR | Tamper và reconstruction tests; URL không đổi |
+| Giữ provider/voice/batch/ví | Inject primitive vào adapter cũ, reuse canonical DeepL helpers | Protected source comparator; no real provider/DB |
+| Câu dịch có context, không chờ TTS trước | Web truyền prior turns; Bot không tạo store/history authority thứ hai | ActualTCP5/HMAC5; latest3context/TTSoverlap |
+| Đầu ra thật, nghĩa/latency/controls | Mock text/audio không chứng minh yêu cầu này | Original LIVE-A/B/C/D chưa đạt bản này |
+
+Ghi chú01/12 “Web integration ... remain open” bên dưới là lịch sử:
+pipeline đã có trên WebBASE37dddba7. Không diễn giải báo cáo cũ thành
+runtime hiện tại. No-speechPR1478 đã khóa tại BotBASEbd17f16f; ứng viên
+này giữ hành vi đó. Không dọn mã/dependency hay mở batch Multi/Smart.
+Quyền push+PR chưa cho phép merge/deploy hoặc paid live.
+
 ## SubDub realtime — đối chiếu không có lời nói, 02/12/2026
 
 | Yêu cầu/hành vi trước candidate | Bằng chứng hiện tại | Candidate và phần còn mở |

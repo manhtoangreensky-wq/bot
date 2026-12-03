@@ -1,5 +1,18 @@
 # Danh sách case Product Video và Public Landing
 
+## RT-CONTEXT-BOT-20261203 — Issue1479, cùng RT-AUDIO-CLARITY
+
+Phiên READY: `PHIEN-RT-CONTEXT-20261203.md`; chỉ realtime consumer,
+không chạy các case Multi/Smart khóa trong phần lịch sử bên dưới.
+
+| Case | Mức | Điều kiện đạt | Bằng chứng |
+|---|---|---|---|
+| CTX-B1 | nặng | OptionalNone legacy;max3turn/strictstring/1..4000; context guard trước ASR | typed request +guard tests |
+| CTX-B2 | nặng | Raw context được HMAC bảo vệ cả reconstruction;tamper từ chối | real verifier tests |
+| CTX-B3 | nặng | Canonical DeepL text[]=current/context=prior; finite failure,no fallback/coldimport | context binding +17migrated |
+| CTX-B4 | nặng | No-speech không resolve/call provider/TTS;version1 context-only | no-speech/earlyevents tests |
+| CTX-B5 | nặng | ActualTCP5/HMAC5/context latest3/TTSoverlap/commit ACK exactly-once | master checkpoint7363319643;not LIVE |
+
 Nguồn gốc duy nhất cho acceptance live. Sửa case tại file này trước khi tạo/sửa Issue.
 
 ## SubDub realtime no-speech — 02/12/2026

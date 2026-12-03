@@ -1,5 +1,29 @@
 # Nghiệp vụ vận hành Product Video
 
+## SubDub realtime context consumer — 03/12/2026
+
+Phần bổ sung này chỉ nói realtime; Product Video và batch Multi/Smart
+được giữ nguyên. Mốc Bot đọc runtime gần nhất là `bd17f16f`, Web
+`37dddba7`, worker`917155b1`, ba dịch vụ active/running/NRestarts0.
+GitHub main đọc lại03/12 đúng BASE Bot; chưa triển khai ứng viên context.
+
+Candidate trên nhánh`codex/subdub-context-admission-20261203` thêm
+`translation_context` tùy chọn vào body ký của URL process-chunk hiện hữu.
+Legacy `None` giữ nguyên; explicit[] xác nhận khả năng version1.
+Tối đa3turn, mỗi source/translation là chuỗi1..4000ký tự; guard sau
+auth/actor trước ASR. Reuse adapter cũ với primitive riêng đọc canonical
+DeepL policy/endpoint/key/language từ Bot ĐÃ nạp; không cold-import bot,
+đổi provider/model/ENV, tạo session store hoặc sửa authority/ví.
+Không lời nói tiếp tục zero-call no-op; lỗi thật không fallback/giả thành công.
+
+Đã đo offline58test+38subtest đạt,1cảnh báo cũ; baseline29đạt,
+12case mới RED trước sửa. Cross-repo TCP5request/HMAC5,
+context5=turn2/3/4,translation2 trước TTS1 xong,5commit/ACK vàcleanup0.
+Đây không phải dịch/âm thanh thật. Quyền hiện tại push+PR, chưa merge/
+deploy/paidlive. Consumer Bot phải được giao trước Web sau gate riêng.
+Issue1479 liên kết master Web675; đọc dossier
+`KIEM-THU/PHIEN-RT-CONTEXT-20261203.md`.
+
 ## SubDub realtime — kết quả không có lời nói, 02/12/2026
 
 - Runtime đã đo: Bot `6ee5eda3`, Web `80d18067`; PR851 đã sửa đường

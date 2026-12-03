@@ -1,5 +1,13 @@
 # Hướng dẫn tester Product Video
 
+## Phiên realtime context — 03/12/2026
+
+Đọc `PHIEN-RT-CONTEXT-20261203.md`, caseCTX-B1..B5 và Issue1479.
+Chỉ test cô lập provider giả; không chạy job/video/Multi hoặc hướng dẫn
+live lịch sử phía dưới. Không đổi key/ENV/quyền/ví, không gọi paid API.
+Web675 vẫn là master acceptance; không lấy unit/TCP fixture làm LIVE.
+Tái dùng mẫu SubDub,nhãn và tracker sẵn có;không mở worker/chat trùng.
+
 Strategy V2 có đúng 8 representative rows và 9 quality-only rows. Tier `400`
 được representative rows bao phủ; không tạo quality-only job thứ mười.
 
