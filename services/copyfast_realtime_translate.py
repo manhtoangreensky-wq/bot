@@ -846,7 +846,8 @@ async def _process_realtime_chunk_events(req, speech_seg, resolved_voice):
     # 3. Canonical TTS
     tts_finished = translation_finished
     if mode_str in ("LIVE_DUB", "LIVE_DUB_BILINGUAL"):
-        tts_adapter = RealtimeTTSAdapter()
+        tts_adapter = RealtimeTTSAdapter(
+            session_scope=(req.actor_id, req.session_id) if req.stream_events else None)
         tts_res = await tts_adapter.synthesize(translated_text, voice=resolved_voice)
         tts_finished = time.perf_counter()
         if req.stream_events and (
