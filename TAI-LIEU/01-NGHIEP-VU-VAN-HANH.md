@@ -1,5 +1,48 @@
 # Nghiệp vụ vận hành Product Video
 
+## SubDub realtime: phục hồi TTS theo phiên — 04/12/2026
+
+BASE/runtime Bot `888e33ff`, Web `dbfb7b6f`, worker `917155b1`. Bản sửa
+này đang local, CHƯA merge/deploy và CHƯA đạt LIVE. Các mốc cũ bên dưới
+là lịch sử, không phải trạng thái triển khai của candidate này.
+
+Lượt test thật đã có PCM khác0, phụ đề EN→VI và SRT5cue nhưng đóng4410/
+REALTIME_BACKPRESSURE/pending4. Trong cửa sổ Bot có6ShopAIKeytimeout
+3802.5–3803.5ms; Key4U/direct/Edge mỗi loại6failed; gTTS5pass419.5–471.3ms.
+Đây là event theo cửa sổ, không phải inventory HTTP/chi phí hay kết luận
+nguyên nhân từng lỗi. Không sửa ENV/key/timeout/provider để nhận test đạt.
+
+Candidate giữ backend vừa trả audio thành công cho đoạn tiếp theo của
+cùng actor/session/cấu hình resolved voice. Backend đó được thử trước;
+nếu lỗi, các candidate còn lại được thử đúng một lần theo thứ tự gốc.
+Cold/no-scope/legacyJSON/legacyWS giữ thứ tự cũ; Custom Vault vẫn chỉ ba
+candidate MiniMax, không dùng affinity. Không thêm provider/model hoặc
+cam kết gTTS hỗ trợ giới tính/voice đã chọn.
+
+Bộ nhớ chỉ chứa preference trong RAM:128entry/LRU/idleTTL120s, khóa gồm
+actor/session/voiceID/provider/language/gender/speed. Không lưu text/audio/
+key hoặc ghi DB. Hết hạn/eviction tạo dictionary mới; lỗi cũ không xóa
+thành công mới nhờ kiểm tra revision. Cancel không fallback; cache hỏng
+chỉ làm quay về đường canonical, không biến synthesis hợp lệ thành lỗi.
+
+RED cuối trên BASE:2assertionfail/4preservationpass/3.40s, không setup error.
+Candidate111pass+38subtest/13.95s,1warning multipart sẵn có. Helper7pass/
+0.010s. Guard cache lỗi đã RED1/12pass trước khi thêm fallback-cold an toàn.
+Compile/diff đạt; comparator khôi phục nguyên text ngoài hàm TTS, constructor
+streaming và AST ngoài hai seam adapter. CI chỉ thêm một lệnh test, không
+đổi deploy. Không dùng fixture chung nạp toàn Bot: focused suite chạy
+`--noconftest`, giữ nguyên assertion/route/adapter/hàm canonical.
+
+Phiên Tester: `KIEM-THU/PHIEN-RT-TTS-AFFINITY-20261204.md`.
+Review độc lập:19pass/7.40s/0must-fix. Fixture pipeline thật + canonical
+TTS/adapter thật với I/O giả,150đầu vào mỗi4s: policy cold bị chặn đoạn17
+tại68s; affinity150/150commitđúngthứtự,peak3pending/2active,drain603.25s.
+Đây là counterfactual offline với timing cố định, không phải clip/video thật,
+không phải chạy toàn immutableBASE, không đo audible latency. JSON SHA256
+`312249eaede76de6b3db47982d0b3130a205911b6da90426007e181aebcc4f42`.
+CI/review/merge/deploy/runtime/live là các cổng riêng. Không nhận đã sửa
+độ rõ, latency, giọng, volume/CC hoặc toàn goal từ kết quả offline này.
+
 ## SubDub realtime: đo từng attempt trong cascade — 03/12/2026
 
 Runtime đã xác minh: Bot `5821ae1` (PR #1481), Web `ce877279`, worker

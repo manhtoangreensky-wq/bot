@@ -1,5 +1,19 @@
 # Hướng dẫn tester Product Video
 
+## Phiên TTS realtime theo phiên — 04/12/2026
+
+Đọc `PHIEN-RT-TTS-AFFINITY-20261204.md`, ca AFFINITY-01..07.
+Focused test dùng `--noconftest` vì fixture legacy chung nạp toàn Bot không
+liên quan; route/adapter/canonical TTS vẫn là mã thật, chỉ fake I/O provider.
+Không import toàn Bot, không gọi API trả phí hoặc sửa engine Multi/Smart/
+Voice/Music/Video đã khóa. Cache thuộc phiên + resolvedvoice, không thuộc
+video/từ khóa/nội dung đã biết.
+
+Unit xanh không chứng minh cold latency, giọng gTTS, âm lượng/CC/hotvoice
+hoặc quality/latency/fullgoal đạt. Không chạy lại live chỉ để có thêm log.
+CI/release/runtime đúng SHA rồi mới một test bounded theo acceptance mẹ.
+Theo dõi chung Bot#1479/Web#675; không tạo checklist cạnh tranh.
+
 ## Phiên realtime attempt trace — 03/12/2026
 
 Đọc `PHIEN-RT-TTS-ATTEMPT-20261203.md`, case ATTEMPT-01..04. Chỉ test

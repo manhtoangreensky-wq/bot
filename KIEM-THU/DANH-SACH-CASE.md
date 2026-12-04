@@ -1,5 +1,19 @@
 # Danh sách case Product Video và Public Landing
 
+## RT-TTS-AFFINITY-20261204 — cùng SPEC RT-AUDIO-CLARITY
+
+Phiên `PHIEN-RT-TTS-AFFINITY-20261204.md`; tracker Bot#1479/Web#675.
+
+| Case | Mức | Điều kiện đạt | Bằng chứng |
+|---|---|---|---|
+| AFFINITY-01 | Nặng | Route thật: đoạn sau cùng phiên chỉ gọi backend vừa thành công; lỗi thì canonical fallback mỗi candidate tối đa1lần | session_affinity tests |
+| AFFINITY-02 | Nặng | Actor/session và từng trường voiceID/provider/language/gender/speed không chia sẻ preference | session_affinity + preference_safety |
+| AFFINITY-03 | Nặng | Custom bypass2seam; legacyJSON/WS/no-scope/kwargs primitive giữ hành vi | preference_safety + existing regression |
+| AFFINITY-04 | Nặng | Cancel không fallback; lỗi cũ không xóa thành công mới cùng/khác backend; cache hỏng vẫn synthesis | event-controlled safety tests |
+| AFFINITY-05 | Vừa | TTL/LRU hữu hạn, expired/evicted reference không chạm entry mới | actualcache + generic7tests |
+| AFFINITY-06 | Nặng | Provider/voicekwargs/timeout/auth/schema/ví/batchengine ngoài allowlist không đổi | source comparator + regression |
+| AFFINITY-07 | Chặn bán hàng | Exact-headCI/deploy/runtime rồi test video ngoại ngữ thật có output, không4410/backlog; original acceptance không bị thu hẹp | CHƯA LIVE, không tick từ unit/HTTP200 |
+
 ## RT-TTS-ATTEMPT-20261203 — cùng SPEC RT-AUDIO-CLARITY
 
 Phiên `PHIEN-RT-TTS-ATTEMPT-20261203.md`, Bot #1479/Web #675.

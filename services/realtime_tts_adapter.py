@@ -11,8 +11,10 @@ Enforces:
 from __future__ import annotations
 
 import base64
+from collections import OrderedDict
 import inspect
 import logging
+import time
 from dataclasses import dataclass
 from typing import Any, Callable, Dict, Optional
 
@@ -35,6 +37,34 @@ class RealtimeTTSResult:
 
 _TEST_MOCK_TTS_HANDLER: Optional[Callable[[str, ResolvedVoice], RealtimeTTSResult]] = None
 _CANONICAL_TTS_PRIMITIVE: Optional[Callable] = None
+
+
+class ScopedPreferenceCache:
+    """Bounded, idle-expiring state; detached old dictionaries stay detached."""
+
+    def __init__(self, max_entries=128, ttl_seconds=120, clock=None):
+        self._max_entries = max_entries
+        self._ttl_seconds = ttl_seconds
+        self._clock = clock or time.monotonic
+        self._entries = OrderedDict()
+
+    def get(self, key):
+        now = self._clock()
+        expired = [
+            key for key, (last_access, _) in self._entries.items()
+            if now - last_access >= self._ttl_seconds or now < last_access
+        ]
+        for expired_key in expired:
+            del self._entries[expired_key]
+        entry = self._entries.pop(key, None)
+        preferences = {} if entry is None else entry[1]
+        self._entries[key] = (now, preferences)
+        while len(self._entries) > self._max_entries:
+            self._entries.popitem(last=False)
+        return preferences
+
+
+_BACKEND_PREFERENCES = ScopedPreferenceCache()
 
 
 def set_test_tts_mock_handler(
@@ -71,9 +101,11 @@ def get_canonical_tts_primitive() -> Optional[Callable]:
 class RealtimeTTSAdapter:
     """Adapter for synthesizing translated sentences into audio chunks for dubbing."""
 
-    def __init__(self, default_format: str = "mp3", tts_primitive: Optional[Callable] = None):
+    def __init__(self, default_format: str = "mp3", tts_primitive: Optional[Callable] = None,
+                 *, session_scope=None):
         self.default_format = default_format
         self._primitive = tts_primitive
+        self._session_scope = session_scope
 
     async def synthesize(
         self,
@@ -128,6 +160,19 @@ class RealtimeTTSAdapter:
                         kwargs["voice_vault_id"] = voice.voice_vault_id or ""
                     if has_var_kw or "speed" in sig_params:
                         kwargs["speed"] = voice.speed
+                    preference_param = sig_params.get("backend_preference")
+                    scope = self._session_scope
+                    if (preference_param is not None and preference_param.kind in (
+                            inspect.Parameter.POSITIONAL_OR_KEYWORD, inspect.Parameter.KEYWORD_ONLY)
+                            and not str(voice.voice_vault_id or "").strip()
+                            and type(scope) is tuple and len(scope) == 2
+                            and all(type(part) is str and 0 < len(part) <= 128 for part in scope)):
+                        key = (*scope, voice.voice_id, voice.provider, voice.language_code,
+                               voice.gender, voice.speed)
+                        try:
+                            kwargs["backend_preference"] = _BACKEND_PREFERENCES.get(key)
+                        except Exception:
+                            pass  # Optional affinity must not prevent canonical synthesis.
                 except (TypeError, ValueError):
                     pass
                 res = await tts_func(clean_text, **kwargs)

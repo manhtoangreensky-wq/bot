@@ -1,5 +1,24 @@
 # Product Video: chức năng gốc và hiện tại
 
+## Realtime session recovery: đối chiếu — 04/12/2026
+
+Nguồn gốc: plan realtime30/11 trong Web#675 và contract context03/12:
+“Provider choices, voice arguments, pricing/settlement and batch engines unchanged.”
+Owner04/12 mở lại goal tự xử lý đúng lỗi realtime; không mở khóa các engine
+sản phẩm đã hoàn thiện. Đối chiếu bằng source và test, không viết lại tài liệu gốc.
+
+| Hợp đồng/hiện trạng | Candidate được phép thay đổi | Bằng chứng |
+|---|---|---|
+| Mỗi đoạn cold lặp cả cascade dù đoạn trước đã có audio | Riêng streaming chuẩn, cùng actor/session/resolvedvoice thử backend thành công gần nhất trước | Actual route RED2/4preservation → focused GREEN |
+| Các provider/model/kwargs/timeout hiện có | Giữ nguyên; không gọi trùng candidate trong cùng đoạn | Outside-function comparator + attempt/custom regression |
+| Custom Vault chỉ ba MiniMax; legacy JSON/WS không có affinity | Giữ nguyên, bypass cả adapter lẫn canonical helper | Safety/custom/no-scope/legacy tests |
+| Cold callback, auth/HMAC/body/schema, ASR/dịch/ngữ cảnh/settlement | Giữ nguyên | Constructor-only text equality + protected AST/text + regression |
+| Có audio/SRT nghĩa là toàn goal đạt | Không đúng: session đã4410 và chưa đo đủ quality/latency/controls | Web#675 acceptance ledger, candidate chưaLIVE |
+
+Giới hạn vẫn giữ: gTTS không nhận lựa chọn voice/gender; affinity không sửa
+khả năng đó. Cold warm-up có thể vẫn chậm. Không đổi giá/ví, không retry trả
+phí để làm demo xanh. Candidate CHƯA deploy tại thời điểm ghi mục này.
+
 ## Realtime: phân biệt backend cuối và nguyên nhân fallback — 03/12/2026
 
 Contract gốc không đổi: “Provider choices, voice arguments, pricing/settlement

@@ -161344,6 +161344,7 @@ async def realtime_dub_tts_bytes(
     language_code: str = "vi",
     voice_vault_id: str = "",
     speed: float = 1.0,
+    backend_preference=None,
 ) -> tuple[str, bytes, str, int]:
     clean_text = str(text or "").strip()[:1800]
     if not clean_text:
@@ -161376,6 +161377,12 @@ async def realtime_dub_tts_bytes(
         candidates.append(("edge_tts", REALTIME_DUB_SECONDARY_TIMEOUT_SECONDS, lambda: tts_edge_bytes(clean_text, voice_id=str(voice_id or "").strip())))
         candidates.append(("gtts_fallback", REALTIME_DUB_GTTS_TIMEOUT_SECONDS, lambda: _google_translate_tts_fallback_bytes(clean_text, language_code=lang_key)))
 
+    preference = backend_preference if type(backend_preference) is dict and not is_custom_vault else None
+    preferred = preference.get("backend") if preference is not None else None
+    preferred_revision = preference.get("revision") if preference is not None else None
+    if type(preferred) is str and any(label == preferred for label, _, _ in candidates):
+        candidates.sort(key=lambda candidate: candidate[0] != preferred)
+
     for label, timeout_s, call_fn in candidates:
         _rt_attempt_started = None
         _rt_attempt_outcome = "error"
@@ -161388,6 +161395,9 @@ async def realtime_dub_tts_bytes(
             st, audio_b, detail, http_st = await (asyncio.wait_for(coro, timeout=timeout_s) if timeout_s else coro)
             if st == "PASS" and audio_b:
                 _rt_attempt_outcome = "pass"
+                if preference is not None:
+                    preference["backend"] = label
+                    preference["revision"] = object()
                 return "PASS", audio_b, f"{label}:{detail}", int(http_st or 200)
             _rt_attempt_outcome = "missing" if st == "MISSING" else "failed"
             errors.append(f"{label}={st}:{str(detail or '')[:80]}")
@@ -161401,6 +161411,12 @@ async def realtime_dub_tts_bytes(
             _rt_attempt_outcome = "error"
             errors.append(f"{label}=EXC:{str(exc)[:80]}")
         finally:
+            if (_rt_attempt_outcome in ("missing", "failed", "timeout", "error")
+                    and preference is not None and label == preferred
+                    and preference.get("backend") == preferred
+                    and preference.get("revision") is preferred_revision):
+                preference.pop("backend", None)
+                preference.pop("revision", None)
             try:
                 if _rt_attempt_started is not None:
                     _rt_elapsed_ms = (time.perf_counter() - _rt_attempt_started) * 1000.0
