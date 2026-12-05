@@ -1,5 +1,30 @@
 # Nghiệp vụ vận hành Product Video
 
+## SubDub realtime: fallback trong phiên đã ấm — 06/12/2026 — chưa phát hành
+
+Bot đang chạy `4ece3a60b62e26587eebee615ac66304c019320c` (PR1484).
+Các mục “candidate local/chưa deploy” ngày05/12 bên dưới là lịch sử.
+Web runtime `fa859260`; cùng master Web#675/Bot#1479 và RT-AUDIO-CLARITY.
+
+Test coroutine thật không provider đã tái hiện: sau khi học affinity gTTS,
+gTTS thất bại, Edge có audio ở0,6s nhưng bị cold cap0,4s hủy; toàn cascade
+trả FAIL. Ứng viên chỉ đổi điều kiện áp cap: cold/affinity chưa hợp lệ vẫn
+nhanh như trước; affinity hợp lệ giữ ngân sách fallback hữu hạn gốc.
+Provider/model/thứ tự/callable/kwargs không đổi, mỗi backend tối đa một lần.
+Không thêm retry/hedge, bỏ câu, audio giả hay miễn/đổi tiền.
+
+Đánh đổi rõ ràng: warm cascade toàn bộ lỗi với preferred gTTS có tổng
+ngân sách chờ10,9s thay vì5,5s; Web bridge15s không thay đổi. Đây là timeout
+hợp tác, không phải bảo đảm latency hoặc cam kết dịch vụ ngoài đã hồi phục.
+Khởi động cold vẫn0,8/0,4/0,4/0,4/1,5s. Legacy/dict subclass/Custom Vault,
+Multi/SmartMulti/file-SubDub và các sản phẩm đã khóa không thay đổi.
+
+RED mới1fail/9pass; baseline21pass; sau sửa31pass. Root chạy lại31pass
+trong28,45s;1warning python_multipart đã có ở baseline. Test dùng wait_for
+thật, không giả lập bộ hẹn giờ. Source/compile/AST comparator bảo vệ toàn
+Bot ngoài đúng một điều kiện/comment. Chưa deploy/LIVE/kiểm nhà cung cấp.
+Phiên Tester: `KIEM-THU/PHIEN-RT-WARM-RECOVERY-20261206.md`.
+
 ## SubDub realtime: giảm chờ TTS đầu phiên — 05/12/2026
 
 ROOT_SPEC_ID=`RT-STOP-DIAGNOSTICS`; SPEC_ID=`RT-AUDIO-CLARITY` không đổi.
