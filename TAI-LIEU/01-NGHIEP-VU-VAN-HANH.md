@@ -1,5 +1,43 @@
 # Nghiệp vụ vận hành Product Video
 
+## SubDub realtime: giảm chờ TTS đầu phiên — 05/12/2026
+
+ROOT_SPEC_ID=`RT-STOP-DIAGNOSTICS`; SPEC_ID=`RT-AUDIO-CLARITY` không đổi.
+Trạng thái lúc ghi: candidate local, chưa PR/merge/deploy; BASE/runtime Bot
+`647daeee444cc8dedf84f0d62e5fbc32d2eb74ab`, Web `519f7778`, worker
+`917155b1`. Các mục trước đây bên dưới là lịch sử theo từng ngày.
+
+Lượt NASA thật ngày 05/12 có 9 cue; phiên kết thúc bình thường sau 150,094s.
+Nguồn chạy 36,753906s, vượt giới hạn nguồn 20s đã đặt: không tính lượt này
+là acceptance PASS. Trace cho thấy frame gửi tới TTS đầu tiên 9.509,8ms,
+queue chờ lần lượt 20/2.950,67/9.454,67ms. Cửa sổ log Bot có hai TTS đầu
+6.679,1/6.015,5ms, bảy TTS sau 322,1–576,2ms; hai cascade cold chờ primary
+khoảng 3.802ms. Đây không phải số đo click-to-audible hay inventory chi phí.
+
+Owner duyệt riêng điều phối realtime. Candidate chỉ giới hạn wait của
+standard realtime có `backend_preference` đúng kiểu dict, không Custom
+Vault: primary 0,8s, Key4U/direct/Edge mỗi loại 0,4s, gTTS 1,5s; không tăng
+timeout nhỏ hơn. Backend đã thành công trong phiên giữ timeout cũ đầy đủ.
+Thứ tự/callable/model/voice kwargs không đổi; không thêm prewarm, race hoặc
+retry. Legacy/no-scope/dict subclass/Custom Vault không áp dụng cap này.
+
+Đây là deadline hợp tác của `asyncio.wait_for`, không phải hard wallclock:
+callee trì hoãn hủy có thể làm vượt cap; hủy local không chứng minh remote
+đã dừng hoặc không tính phí. Không cam kết đổi được giọng/gender của gTTS.
+
+RED actual BASE: 3 assertion fail/3 preservation pass (4,255s). Candidate
+6 test focused đạt; hồi quy cô lập 65/65 trong 16,49s, DB/network attempts=0,
+không import Bot runtime. Review độc lập dùng Task/wait_for thật với I/O
+giả: primary hủy sau 0,8003s rồi fallback PASS, max active=1; BASE bị outer
+timeout 2,0005s trước fallback. Đây không phải latency production.
+
+Bỏ đúng 15 dòng thêm khôi phục toàn bộ `bot.py` bằng BASE ở dạng Git LF;
+checkout CRLF không bị viết lại. Full compile/AST và test compile đạt.
+CI chỉ thêm một lệnh test; engine sản phẩm khóa, route, ENV, ví và dữ liệu
+không đổi. Phiên tester: `KIEM-THU/PHIEN-RT-TTS-START-DEADLINE-20261205.md`.
+Chưa sửa queue phát audio; original quality/latency/controls/holdout/R6 và
+runtime/live gate còn mở. Không kết luận toàn goal hoàn thành.
+
 ## SubDub realtime: phục hồi TTS theo phiên — 04/12/2026
 
 BASE/runtime Bot `888e33ff`, Web `dbfb7b6f`, worker `917155b1`. Bản sửa

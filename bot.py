@@ -161383,6 +161383,21 @@ async def realtime_dub_tts_bytes(
     if type(preferred) is str and any(label == preferred for label, _, _ in candidates):
         candidates.sort(key=lambda candidate: candidate[0] != preferred)
 
+    # RT_SCOPED_START_DEADLINE_BEGIN
+    if preference is not None:
+        _start_caps = {
+            "shopaikey_minimax": 0.8,
+            "key4u_minimax": 0.4,
+            "direct_minimax": 0.4,
+            "edge_tts": 0.4,
+            "gtts_fallback": 1.5,
+        }
+        candidates = [
+            (label, min(timeout, _start_caps.get(label, timeout)) if timeout is not None and label != preferred else timeout, call)
+            for label, timeout, call in candidates
+        ]
+    # RT_SCOPED_START_DEADLINE_END
+
     for label, timeout_s, call_fn in candidates:
         _rt_attempt_started = None
         _rt_attempt_outcome = "error"
