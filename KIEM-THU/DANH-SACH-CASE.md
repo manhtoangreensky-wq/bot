@@ -1,5 +1,20 @@
 # Danh sách case Product Video và Public Landing
 
+## RT-WARM-RECOVERY-20261206 — cùng SPEC RT-AUDIO-CLARITY
+
+Phiên `PHIEN-RT-WARM-RECOVERY-20261206.md`; master Web#675/Bot#1479.
+
+| Case | Mức | Điều kiện đạt | Bằng chứng |
+|---|---|---|---|
+| WARM-01 | Nặng | Sau học affinity, preferred fail; Edge0,6s trả audio thật của stub, không timeout0,4s | Real wait_for RED1 → GREEN |
+| WARM-02 | Nặng | Cold/unknown/int/list affinity không bypass cap | Bốn ca real timer |
+| WARM-03 | Nặng | Legacy/dict subclass/vault/kwargs/cancel/noaudio không đổi | Bộ31ca + comparator |
+| WARM-04 | Nặng | Không đổi provider/model/thứ tự, không lặp hoặc race | recovery calls đúng, whole-Bot inverse |
+| WARM-05 | Chặn bán hàng | Exact CI, bot-only workers=false, runtime/source/health khớp rồi installed LIVE | Chưa deploy/LIVE; không tick từ unit |
+
+START-03 trong mục cũ được làm rõ: preferred failure nay giữ full ngân sách
+fallback; case5 không còn yêu cầu cold cap áp lại cho warm recovery.
+
 ## RT-TTS-START-DEADLINE-20261205 — cùng SPEC RT-AUDIO-CLARITY
 
 Phiên `PHIEN-RT-TTS-START-DEADLINE-20261205.md`; tracker master Web#675,

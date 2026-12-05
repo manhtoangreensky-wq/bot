@@ -1,5 +1,22 @@
 # Product Video: chức năng gốc và hiện tại
 
+## Realtime warm recovery — 06/12/2026
+
+Nguồn gốc: contract affinity04/12 và deadline05/12 ngay dưới đây.
+Không mở lại engine đã khóa; đây chỉ là điều kiện ngân sách chờ realtime.
+
+| Hợp đồng/nhận định gốc | Điều chỉnh đã kiểm offline | Bằng chứng/giới hạn |
+|---|---|---|
+| “Backend đã thành công trong phiên giữ timeout cũ đầy đủ” | Giữ affinity ưu tiên; sau lỗi, các fallback cũng nhận ngân sách hữu hạn gốc | Real0,6s Edge RED do0,4s → GREEN |
+| Cold standard cần tới fallback sớm | Không đổi cold cap | Test empty/unknown/int/list affinity và budget cũ |
+| Mỗi candidate tối đa một lần, không race/retry | Giữ đúng thứ tự và số lần | Real recovery/cancellation/all-empty tests |
+| Legacy/Custom Vault/voice kwargs phải ổn định | Không đổi | Bộ31test, whole-Bot inverse |
+| Timeout thấp đồng nghĩa dịch ổn định | Sai: timeout có thể hủy audio hợp lệ đang được tạo | Baseline thực1 assertion failure, không phải lỗi import/fixture |
+| Offline GREEN chứng minh LIVE hết lỗi | Không đúng; exact provider/session/installed Chrome vẫn cần kiểm chứng | Không provider/job/charge trong test |
+
+Ngân sách warm toàn-fail gTTS10,9s là đánh đổi có chủ đích, không được giữ
+claim toàn cascade5,5s. Cold/legacy/vault budgets vẫn như contract trước.
+
 ## Realtime: thời hạn chờ TTS đầu phiên — 05/12/2026
 
 Nguồn gốc: plan 30/11 ở Web#675, contract realtime 03/12 và mục affinity

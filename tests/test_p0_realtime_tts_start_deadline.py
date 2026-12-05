@@ -145,7 +145,7 @@ class RealtimeStartDeadlineTests(unittest.TestCase):
             self.assertIn("revision", pref)
             self.assertIsNot(pref["revision"], old_revision)
 
-    def test_5_preferred_gtts_fail_then_all_fail_returns_fail_empty_no_dup(self):
+    def test_5_warm_gtts_failure_keeps_full_fallback_budgets_without_duplicates(self):
         outcomes = {label: FAIL_OUTCOME for label, _ in BACKENDS}
         target, calls, budgets = self._build_harness(outcomes)
         pref = {"backend": "gtts_fallback"}
@@ -163,7 +163,7 @@ class RealtimeStartDeadlineTests(unittest.TestCase):
         ]
         self.assertEqual([lbl for lbl, _ in calls], expected_order)
         self.assertEqual(len(calls), len(set(lbl for lbl, _ in calls)))
-        self.assertEqual(budgets, [3.5, 0.8, 0.4, 0.4, 0.4])
+        self.assertEqual(budgets, [3.5, 3.8, 1.2, 1.2, 1.2])
         self.assertEqual(pref, {})
 
     def test_6_first_provider_cancelled_error_propagates_without_fallback(self):

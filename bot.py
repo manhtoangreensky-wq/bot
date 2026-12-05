@@ -161384,7 +161384,10 @@ async def realtime_dub_tts_bytes(
         candidates.sort(key=lambda candidate: candidate[0] != preferred)
 
     # RT_SCOPED_START_DEADLINE_BEGIN
-    if preference is not None:
+    # Only cold sessions use startup caps; learned affinity keeps recovery budgets.
+    if preference is not None and not (
+        type(preferred) is str and any(label == preferred for label, _, _ in candidates)
+    ):
         _start_caps = {
             "shopaikey_minimax": 0.8,
             "key4u_minimax": 0.4,
