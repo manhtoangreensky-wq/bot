@@ -1,5 +1,20 @@
 # Danh sách case Product Video và Public Landing
 
+## RT-TTS-START-DEADLINE-20261205 — cùng SPEC RT-AUDIO-CLARITY
+
+Phiên `PHIEN-RT-TTS-START-DEADLINE-20261205.md`; tracker master Web#675,
+Bot#1479. Đây là sửa deadline realtime được duyệt, không thu hẹp original AC.
+
+| Case | Mức | Điều kiện đạt | Bằng chứng |
+|---|---|---|---|
+| START-01 | Nặng | Scoped cold giữ đúng thứ tự/kwargs/status, budget 0,8/0,4/0,4/0,4/1,5s | Focused test1 |
+| START-02 | Nặng | None/dict subclass/Custom Vault giữ budgets/calls/kwargs cũ | Focused test2–3 |
+| START-03 | Nặng | Preferred giữ full budget/revision mới; lỗi thì fallback không trùng, fail trả empty | Focused test4–5 |
+| START-04 | Nặng | Cancel propagate, không fallback hoặc giả audio PASS | Focused test6 + independent real Task/wait_for |
+| START-05 | Nặng | Toàn Bot ngoài đúng khối thêm không đổi; route/model/auth/ENV/ví/batch engine giữ nguyên | Whole-source inverse Git LF, compile/AST, 65 regression |
+| START-06 | Chặn bán hàng | Exact-head CI, scoped bot-only deployment và runtime/source/health phải khớp trước live | Chưa ship lúc ghi, không tick từ unit |
+| START-07 | Chặn bán hàng | Sau delivery đo real foreign video, cold TTS/queue và actual output; không nhận whole goal từ deadline | Chưa đo candidate live; audio queue/original AC còn mở |
+
 ## RT-TTS-AFFINITY-20261204 — cùng SPEC RT-AUDIO-CLARITY
 
 Phiên `PHIEN-RT-TTS-AFFINITY-20261204.md`; tracker Bot#1479/Web#675.

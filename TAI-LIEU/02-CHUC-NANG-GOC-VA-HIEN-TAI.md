@@ -1,5 +1,23 @@
 # Product Video: chức năng gốc và hiện tại
 
+## Realtime: thời hạn chờ TTS đầu phiên — 05/12/2026
+
+Nguồn gốc: plan 30/11 ở Web#675, contract realtime 03/12 và mục affinity
+04/12 bên dưới. Owner nay duyệt điều phối deadline riêng realtime; không
+mở khóa Voice/Music/Image/Video/file-SubDub/Multi/SmartMulti.
+
+| Contract/nhận định trước | Candidate hiện tại | Bằng chứng/giới hạn |
+|---|---|---|
+| Affinity giữ nguyên mọi timeout và có thể vẫn cold chậm | Riêng exact-dict standard realtime mới cap 0,8/0,4/0,4/0,4/1,5s; preferred giữ full budget | 6 focused tests; đây là amendment Owner đã duyệt, không sửa provider |
+| Legacy, Custom Vault và kwargs vẫn nguyên | Tiếp tục giữ nguyên; cap chỉ đổi tuple timeout trước vòng lặp cũ | 65 regression; bỏ khối mới khôi phục toàn Bot ở Git LF |
+| Capture thiếu mẫu là nguyên nhân duy nhất | Lượt mới capture/elapsed 99,9366%; upstream 9.509,8ms và queue 9.454,67ms vẫn xảy ra | Không tái hiện deficit cũ; không suy mạng luôn tốt |
+| Đặt timeout là bảo đảm latency toàn phiên | Không đúng; cancellation có thể chậm và queue phát vẫn chưa sửa | Probe hợp tác 0,8003s; chưa production latency acceptance |
+| Có provider trả audio nghĩa là mọi voice/gender được hỗ trợ | gTTS vẫn chỉ nhận language, không thêm khả năng voice | Giữ nguyên limitation; không thay model/provider/engine |
+
+Candidate local từ `647daeee444cc8dedf84f0d62e5fbc32d2eb74ab`; chưa
+merge/deploy/live khi ghi. Case source và evidence:
+`KIEM-THU/DANH-SACH-CASE.md` / `RT-TTS-START-DEADLINE-20261205`.
+
 ## Realtime session recovery: đối chiếu — 04/12/2026
 
 Nguồn gốc: plan realtime30/11 trong Web#675 và contract context03/12:
